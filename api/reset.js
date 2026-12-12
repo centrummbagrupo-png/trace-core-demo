@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   try {
     const [ok, ek, sn] = await cmd(['HKEYS', 'ots'], ['HKEYS', 'equipos'], ['HLEN', 'sesiones']);
     const dOts = (ok || []).filter(k => req.query.todo === '1' || !SEED_OTS.includes(k)), dEq = (ek || []).filter(k => !SEED_EQ.includes(k));
-    const p = [['DEL', 'sesiones'], ['INCR', 'ver']]; if (dOts.length) p.push(['HDEL', 'ots', ...dOts]); if (dEq.length) p.push(['HDEL', 'equipos', ...dEq]);
+    const p = [['DEL', 'sesiones'], ['DEL', 'tecnicos'], ['INCR', 'ver']]; if (dOts.length) p.push(['HDEL', 'ots', ...dOts]); if (dEq.length) p.push(['HDEL', 'equipos', ...dEq]);
     await cmd(...p); res.json({ ok: true, borrados: { sesiones: sn || 0, ots: dOts.length, equipos: dEq.length } });
   } catch (e) { res.status(500).json({ error: String(e.message || e) }); }
 }
